@@ -137,6 +137,9 @@ The two example series in the template are synthetic random numbers: delete thei
   `notebook_name` in each copy to its own file name, and give every copy the same `n_workers` and a different `worker` (1 … `n_workers`) in the inputs cell; worker *k* then takes every
   *n*-th series. `batch_start` / `batch_stop` select a range of series instead (numbers as in the table printed by the inputs cell). Start with 2–3 workers; each needs memory for its own data and figures.
 * The *Batch Advance* cell clears the output of each series before starting the next, so the notebook file stays small. Save the notebook (Ctrl+S) before *Run All*, and keep `notebook_name` equal to the notebook's file name.
+* **Long runs:** with `batch_show_plots = False` (default) the *Batch Advance* cell does not display the figures of the batch (they are still saved to the output folders). Sending several MB of figures per series
+  to the notebook window can make VS Code stop updating during runs of hundreds of series, even though the calculation continues. Set it to `True` to see every figure.
+  The cell also writes a log file, `outputdirs/batch_log_<notebook_name>_<timestamp>.txt`, with one line per series (OK or SKIPPED with the reason) and a final summary, so progress can be followed even if the window freezes.
 
 ## Comparing series: stacked plots
 
