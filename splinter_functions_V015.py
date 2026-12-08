@@ -1402,3 +1402,18 @@ def build_power_summary(residuals, times, seg_periods, seg_slopes, seg_ses, df_r
           '    trend over T. Changes in trend direction, gaps, or changes in analytical noise make real-world',
           '    detection times longer than these estimates.']
     return '\n'.join(L)
+
+
+def replicate_slope_se(durations, residuals, times, sigma):
+    """Standard error (ln units / yr) of the slope of a straight line fitted to a REPLICATE record of each duration in `durations` (yr),
+    with the average sampling rate, the residual SD `sigma` and the lag-1 residual autocorrelation of the final fit
+    (AR(1) variance inflation; the same formula as the statistical-power report). Used for the prediction interval of the trend derivative."""
+    res = np.asarray(residuals, float)
+    t = np.asarray(times, float)
+    o = np.argsort(t, kind='stable')
+    res, t = res[o], t[o]
+    n = len(res)
+    r = n / (t[-1] - t[0]) if t[-1] > t[0] else np.nan
+    phi_raw = float(np.corrcoef(res[:-1], res[1:])[0, 1]) if n > 3 else 0.0
+    phi = float(np.clip(phi_raw if np.isfinite(phi_raw) else 0.0, 0.0, 0.95))
+    return np.array([_trend_se(max(float(d), 1e-3), sigma, phi, r) for d in np.atleast_1d(durations)])
