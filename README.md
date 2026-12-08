@@ -159,7 +159,7 @@ The two `XX0001R` files are synthetic.
 SPLINTER was developed and is maintained by [Matthew MacLeod](https://www.su.se/english/profiles/m/mmacl), Stockholm University, with contributions from:
 
 * Xiaoyu Zhang ([`@xy2gh`](https://github.com/xy2gh)), Stockholm University
-* Silke Cornelisen ([`@silkenc`](https://github.com/silkenc))
+* Silke Cornelissen ([`@silkenc`](https://github.com/silkenc))
 * Ida Rahu ([`@idarahu`](https://github.com/idarahu))
 
 The code was developed as a resource for the Arctic Monitoring and Assessment Programme (AMAP). Claude (Anthropic) was used as a development tool.
