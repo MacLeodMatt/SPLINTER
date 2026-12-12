@@ -701,6 +701,7 @@ from scipy.optimize import minimize as _minimize, brentq as _brentq_b
 NOISE_RHO_MAX = 0.9999                      # cap on the OU correlation of consecutive observations (identical time stamps)
 NOISE_NU_MIN, NOISE_NU_MAX = 1e-3, 0.999    # white-noise (nugget) fraction of the total residual variance
 NOISE_TAU_MIN = 0.002                       # yr (about 0.7 day), shortest OU decay time fitted
+NOISE_SD_FLOOR = 1e-3                       # ln units (0.1 %): residual SD below this = (near-)constant series, e.g. all values replaced by 0.5 x MDL
 HAC_DIAG_MAX_N = 20000                      # above this many observations the HAC comparison is not computed unless method = 'HAC'
 INFERENCE_METHODS = ('OU', 'HAC', 'OLS')
 
@@ -918,6 +919,16 @@ def autocorr_inference(X, y, t, resid, method='OU', contrasts=None, n_df_params=
     df_ols = float(n - p)
 
     sigma2_ols = float(np.sum(resid ** 2) / np.float64(df_ols))       # as V015 (no exception for df = 0)
+    # Guard against (near-)constant series: when the residuals are at the level of floating-point noise the data carry no information
+    # about the noise, so the intervals would collapse to zero width and a slope of ~1e-15 would be 'significant'. The residual variance
+    # is floored at NOISE_SD_FLOOR^2 (OLS covariance only); the OU / HAC noise models cannot be fitted to such residuals.
+    resid_rms = float(np.sqrt(np.mean(resid ** 2)))
+    constant_series = resid_rms < NOISE_SD_FLOOR
+    if constant_series:
+        sigma2_ols = max(sigma2_ols, NOISE_SD_FLOOR ** 2)
+        if method != 'OLS':
+            raise ValueError(f"the residuals are constant to within {NOISE_SD_FLOOR:g} ln units (RMS {resid_rms:.2g}): no noise to fit; "
+                             f"the residual SD is set to {NOISE_SD_FLOOR:g} ln units, so a trend can only be detected if it exceeds that noise level")
     out = dict(method=method, n=n, p=p, V_ols=None, V_ou=None, V_hac=None, noise=None, sigma2_ols=sigma2_ols,
                hac_bandwidth=np.nan, confidence=confidence, contrasts=contrasts)
     if method == 'OLS':          # exactly the V015 numerics
